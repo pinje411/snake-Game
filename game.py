@@ -31,7 +31,7 @@ class SnakeGameAI:
         self.score = 0
         self.food = None
         self._place_food()
-     def _place_food(self):
+    def _place_food(self):
         x = random.randint(0, (self.w - BLOCK_SIZE) // BLOCK_SIZE) * BLOCK_SIZE
         y = random.randint(0, (self.h - BLOCK_SIZE) // BLOCK_SIZE) * BLOCK_SIZE
         self.food = Point(x, y)
@@ -47,3 +47,24 @@ class SnakeGameAI:
         # hit its own body
         if pt in self.snake:
             return True
+        return False
+    
+    def _new_direction(self, action):
+        clock_wise = [Direction.RIGHT, Direction.DOWN, Direction.LEFT, Direction.UP]
+        idx = clock_wise.index(self.direction)
+        if action == [1, 0, 0]:           # straight
+            return clock_wise[idx]
+        if action == [0, 1, 0]:           # turn right
+            return clock_wise[(idx + 1) % 4]
+        return clock_wise[(idx - 1) % 4]  # turn left
+
+    def _next_head(self, head, direction):
+        x, y = head.x, head.y
+        if direction == Direction.RIGHT:
+            x += BLOCK_SIZE
+        elif direction == Direction.LEFT:
+            x -= BLOCK_SIZE
+        elif direction == Direction.DOWN:
+            y += BLOCK_SIZE
+        elif direction == Direction.UP:
+            y -= BLOCK_SIZE
