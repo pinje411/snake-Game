@@ -2,6 +2,7 @@ BLOCK_SIZE = 20   # size of one square in pixels
 WIDTH = 640       # window width in pixels
 HEIGHT = 480      # window height in pixels
 SPEED = 10        # game speed (frames per second)
+import random
 from collections import namedtuple
 
 Point = namedtuple('Point', 'x, y')
@@ -28,3 +29,12 @@ class SnakeGameAI:
             Point(self.head.x - 2 * BLOCK_SIZE, self.head.y),
         ]
         self.score = 0
+        self.food = None
+        self._place_food()
+     def _place_food(self):
+        x = random.randint(0, (self.w - BLOCK_SIZE) // BLOCK_SIZE) * BLOCK_SIZE
+        y = random.randint(0, (self.h - BLOCK_SIZE) // BLOCK_SIZE) * BLOCK_SIZE
+        self.food = Point(x, y)
+        if self.food in self.snake:
+            self._place_food()
+    
