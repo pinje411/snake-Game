@@ -38,3 +38,12 @@ class SnakeGameAI:
         if self.food in self.snake:
             self._place_food()
     
+    def is_collision(self, pt=None):
+        if pt is None:
+            pt = self.head
+        # hit a wall
+        if pt.x > self.w - BLOCK_SIZE or pt.x < 0 or pt.y > self.h - BLOCK_SIZE or pt.y < 0:
+            return True
+        # hit its own body
+        if pt in self.snake:
+            return True
