@@ -2,8 +2,14 @@ BLOCK_SIZE = 20   # size of one square in pixels
 WIDTH = 640       # window width in pixels
 HEIGHT = 480      # window height in pixels
 SPEED = 10        # game speed (frames per second)
-MAX_STEPS_PER_FOOD = 100   # the snake is stopped if it goes this long without eating
+MAX_STEPS_PER_FOOD = 100  # the snake is stopped if it goes this long without eating
+WHITE = (255, 255, 255)
+RED = (200, 0, 0)
+BLUE1 = (0, 0, 255)
+BLUE2 = (0, 100, 255)
+BLACK = (0, 0, 0)
 import random
+import pygame
 from collections import namedtuple
 
 Point = namedtuple('Point', 'x, y')
@@ -16,9 +22,18 @@ class Direction(Enum):
     DOWN = 4
 
 class SnakeGameAI:
-    def __init__(self, w=WIDTH, h=HEIGHT):
+    def __init__(self, w=WIDTH, h=HEIGHT, render=False):
         self.w = w
         self.h = h
+        self.render_enabled = render
+        self.speed = SPEED
+        pygame.init()
+        self.display = None
+        self.clock = None
+        if self.render_enabled:
+            self.display = pygame.display.set_mode((self.w, self.h))
+            pygame.display.set_caption("Snake DQN")
+            self.clock = pygame.time.Clock()
         self.reset()
 
     def reset(self):
