@@ -4,7 +4,7 @@ import pygame
 
 from game import Direction, SnakeGameAI
 
-GAME_SPEED = 10  # slower than the AI's default so you can play comfortably
+GAME_SPEED = 10  # change freely, too slow and the game gets too "laggy"
 
 KEY_TO_DIRECTION = {
     pygame.K_RIGHT: Direction.RIGHT,
