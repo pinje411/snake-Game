@@ -62,8 +62,8 @@ class SnakeGameAI:
         # hit a wall
         if pt.x > self.w - BLOCK_SIZE or pt.x < 0 or pt.y > self.h - BLOCK_SIZE or pt.y < 0:
             return True
-        # hit its own body
-        if pt in self.snake:
+        # hit its own body (skip the head, which is snake[0])
+        if pt in self.snake[1:]:
             return True
         return False
     
@@ -86,9 +86,9 @@ class SnakeGameAI:
             y += BLOCK_SIZE
         elif direction == Direction.UP:
             y -= BLOCK_SIZE
-            return Point(x, y)
+        return Point(x, y)
 
-        def play_step(self, action):
+    def play_step(self, action):
         self.frame_iteration += 1
         self._handle_quit()
         self.direction = self._new_direction(action)
@@ -106,6 +106,7 @@ class SnakeGameAI:
         if self.head == self.food:
             self.score += 1
             reward = 10
+            self.frame_iteration = 0
             self._place_food()
         else:
             self.snake.pop()
@@ -116,7 +117,7 @@ class SnakeGameAI:
 
     def _handle_quit(self):
         for event in pygame.event.get():
-        if event.type == pygame.QUIT:
+            if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
     def _update_ui(self):
