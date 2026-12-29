@@ -9,6 +9,7 @@ BLUE1 = (0, 0, 255)
 BLUE2 = (0, 100, 255)
 BLACK = (0, 0, 0)
 import random
+import sys
 import pygame
 from collections import namedtuple
 
@@ -89,6 +90,7 @@ class SnakeGameAI:
 
         def play_step(self, action):
         self.frame_iteration += 1
+        self._handle_quit()
         self.direction = self._new_direction(action)
         new_head = self._next_head(self.head, self.direction)
 
@@ -107,5 +109,23 @@ class SnakeGameAI:
             self._place_food()
         else:
             self.snake.pop()
-
+        if self.render_enabled:
+            self._update_ui()
+            self.clock.tick(self.speed)
         return reward, False, self.score
+
+    def _handle_quit(self):
+        for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+    def _update_ui(self):
+        self.display.fill(BLACK)
+        for pt in self.snake:
+            pygame.draw.rect(self.display, BLUE1, pygame.Rect(pt.x, pt.y, BLOCK_SIZE, BLOCK_SIZE))
+            pygame.draw.rect(self.display, BLUE2, pygame.Rect(pt.x + 4, pt.y + 4, 12, 12))
+        pygame.draw.rect(self.display, RED, pygame.Rect(self.food.x, self.food.y, BLOCK_SIZE, BLOCK_SIZE))
+        font = pygame.font.Font(None, 25)
+        text = font.render("Score: " + str(self.score), True, WHITE)
+        self.display.blit(text, [0, 0])
+        pygame.display.flip()    
