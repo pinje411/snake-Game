@@ -2,6 +2,7 @@ BLOCK_SIZE = 20   # size of one square in pixels
 WIDTH = 640       # window width in pixels
 HEIGHT = 480      # window height in pixels
 SPEED = 10        # game speed (frames per second)
+MAX_STEPS_PER_FOOD = 100   # the snake is stopped if it goes this long without eating
 import random
 from collections import namedtuple
 
@@ -29,6 +30,7 @@ class SnakeGameAI:
             Point(self.head.x - 2 * BLOCK_SIZE, self.head.y),
         ]
         self.score = 0
+        self.frame_iteration = 0
         self.food = None
         self._place_food()
     def _place_food(self):
@@ -68,3 +70,27 @@ class SnakeGameAI:
             y += BLOCK_SIZE
         elif direction == Direction.UP:
             y -= BLOCK_SIZE
+            return Point(x, y)
+
+        def play_step(self, action):
+        self.frame_iteration += 1
+        self.direction = self._new_direction(action)
+        new_head = self._next_head(self.head, self.direction)
+
+        # check for a crash before the snake moves
+        if self.is_collision(new_head) or self.frame_iteration > MAX_STEPS_PER_FOOD * len(self.snake):
+            return -10, True, self.score
+
+        # the snake is safe, so move the head
+        self.head = new_head
+        self.snake.insert(0, self.head)
+
+        reward = 0
+        if self.head == self.food:
+            self.score += 1
+            reward = 10
+            self._place_food()
+        else:
+            self.snake.pop()
+
+        return reward, False, self.score
