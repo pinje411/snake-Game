@@ -14,8 +14,8 @@ DARK_GREEN = (0, 110, 0)
 BROWN = (110, 70, 30)
 SNAKE_BODY = (255, 80, 80)
 SNAKE_HEAD = (200, 40, 40)
-BOARD_LIGHT = (235, 235, 235)
-BOARD_DARK = (190, 190, 190)
+BOARD_LIGHT = (255, 255, 255)
+BOARD_DARK = (173, 216, 230)
 import random
 import sys
 import pygame
