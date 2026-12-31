@@ -12,6 +12,8 @@ GRAY = (40, 40, 40)
 GREEN = (0, 200, 0)
 DARK_GREEN = (0, 110, 0)
 BROWN = (110, 70, 30)
+SNAKE_BODY = (255, 80, 80)
+SNAKE_HEAD = (200, 40, 40)
 import random
 import sys
 import pygame
@@ -39,6 +41,7 @@ class SnakeGameAI:
             self.display = pygame.display.set_mode((self.w, self.h))
             pygame.display.set_caption("Snake DQN")
             self.clock = pygame.time.Clock()
+        self.best_score = 0 
         self.reset()
 
     def reset(self):
@@ -109,6 +112,8 @@ class SnakeGameAI:
         reward = 0
         if self.head == self.food:
             self.score += 1
+            if self.score > self.best_score:
+                self.best_score = self.score
             reward = 10
             self.frame_iteration = 0
             self._place_food()
@@ -130,20 +135,29 @@ class SnakeGameAI:
             pygame.draw.line(self.display, GRAY, (x, 0), (x, self.h))
         for y in range(0, self.h, BLOCK_SIZE):
             pygame.draw.line(self.display, GRAY, (0, y), (self.w, y))
-        for i, pt in enumerate(self.snake):
-            color = DARK_GREEN if i == 0 else GREEN
-            pygame.draw.rect(self.display, color, pygame.Rect(pt.x, pt.y, BLOCK_SIZE, BLOCK_SIZE), border_radius=6)
-        head = self.snake[0]
-        eye_y = head.y + BLOCK_SIZE // 3
-        pygame.draw.circle(self.display, WHITE, (head.x + BLOCK_SIZE // 4, eye_y), 3)
-        pygame.draw.circle(self.display, WHITE, (head.x + 3 * BLOCK_SIZE // 4, eye_y), 3)
+        centers = [(pt.x + BLOCK_SIZE // 2, pt.y + BLOCK_SIZE // 2) for pt in self.snake]
+        body_width = BLOCK_SIZE - 4
+        for i in range(len(centers) - 1):
+            pygame.draw.line(self.display, SNAKE_BODY, centers[i + 1], centers[i], body_width + 2)
+        for center in centers[1:]:
+            pygame.draw.circle(self.display, SNAKE_BODY, center, body_width // 2)
+        head_x, head_y = centers[0]
+        head_radius = body_width // 2 + 3
+        pygame.draw.circle(self.display, SNAKE_HEAD, (head_x, head_y), head_radius)
+        dx, dy = {Direction.RIGHT: (3, 0), Direction.LEFT: (-3, 0), Direction.UP: (0, -3), Direction.DOWN: (0, 3)}[self.direction]
+        for ex in (head_x - 7, head_x + 7):
+            ey = head_y - 6
+            pygame.draw.circle(self.display, WHITE, (ex, ey), 6)
+            pygame.draw.circle(self.display, BLACK, (ex + dx, ey + dy), 3)
         cx = self.food.x + BLOCK_SIZE // 2
         cy = self.food.y + BLOCK_SIZE // 2
         radius = BLOCK_SIZE // 2 - 2
         pygame.draw.circle(self.display, RED, (cx, cy), radius)
         pygame.draw.line(self.display, BROWN, (cx, cy - radius), (cx + 2, cy - radius - 4), 2)
         pygame.draw.ellipse(self.display, GREEN, pygame.Rect(cx, cy - radius - 4, 7, 4))
-        font = pygame.font.Font(None, 25)
-        text = font.render("Score: " + str(self.score), True, WHITE)
-        self.display.blit(text, [0, 0])
+        font = pygame.font.Font(None, 36)
+        score_text = font.render("Score: " + str(self.score), True, WHITE)
+        best_text = font.render("Best: " + str(self.best_score), True, WHITE)
+        self.display.blit(score_text, [10, 8])
+        self.display.blit(best_text, [self.w - best_text.get_width() - 10, 8])
         pygame.display.flip()    
