@@ -1,4 +1,4 @@
-BLOCK_SIZE = 20   # size of one square in pixels
+BLOCK_SIZE = 40   # size of one square in pixels
 WIDTH = 640       # window width in pixels
 HEIGHT = 480      # window height in pixels
 SPEED = 10        # game speed (frames per second)
@@ -114,6 +114,7 @@ class SnakeGameAI:
         self._handle_quit()
         self.direction = self._new_direction(action)
         new_head = self._next_head(self.head, self.direction)
+        old_snake = list(self.snake)
 
         # check for a crash before the snake moves
         if self.is_collision(new_head) or self.frame_iteration > MAX_STEPS_PER_FOOD * len(self.snake):
@@ -135,9 +136,8 @@ class SnakeGameAI:
         else:
             self.snake.pop()
         if self.render_enabled:
-            self._update_ui()
             self.move_sound.play()
-            self.clock.tick(self.speed)
+            self._animate(old_snake)
         return reward, False, self.score
 
     def _handle_quit(self):
@@ -145,12 +145,14 @@ class SnakeGameAI:
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-    def _update_ui(self):
+    def _update_ui(self, snake_positions=None):
+        if snake_positions is None:
+            snake_positions = self.snake
         for col, x in enumerate(range(0, self.w, BLOCK_SIZE)):
             for row, y in enumerate(range(0, self.h, BLOCK_SIZE)):
                 color = BOARD_LIGHT if (col + row) % 2 == 0 else BOARD_DARK
                 pygame.draw.rect(self.display, color, pygame.Rect(x, y, BLOCK_SIZE, BLOCK_SIZE))
-        centers = [(pt.x + BLOCK_SIZE // 2, pt.y + BLOCK_SIZE // 2) for pt in self.snake]
+        centers = [(round(pt.x) + BLOCK_SIZE // 2, round(pt.y) + BLOCK_SIZE // 2) for pt in snake_positions]
         body_width = BLOCK_SIZE - 4
         for i in range(len(centers) - 1):
             pygame.draw.line(self.display, SNAKE_BODY, centers[i + 1], centers[i], body_width + 2)
@@ -176,3 +178,14 @@ class SnakeGameAI:
         self.display.blit(score_text, [10, 8])
         self.display.blit(best_text, [self.w - best_text.get_width() - 10, 8])
         pygame.display.flip()    
+
+    def _animate(self, old_snake):
+        frames = max(1, 60 // self.speed)
+        for f in range(1, frames + 1):
+            t = f / frames
+            positions = []
+            for j, end in enumerate(self.snake):
+                start = old_snake[j] if j < len(old_snake) else old_snake[-1]
+                positions.append(Point(start.x + (end.x - start.x) * t, start.y + (end.y - start.y) * t))
+            self._update_ui(positions)
+            self.clock.tick(60)
