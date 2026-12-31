@@ -9,6 +9,9 @@ BLUE1 = (0, 0, 255)
 BLUE2 = (0, 100, 255)
 BLACK = (0, 0, 0)
 GRAY = (40, 40, 40)
+GREEN = (0, 200, 0)
+DARK_GREEN = (0, 110, 0)
+BROWN = (110, 70, 30)
 import random
 import sys
 import pygame
@@ -127,10 +130,19 @@ class SnakeGameAI:
             pygame.draw.line(self.display, GRAY, (x, 0), (x, self.h))
         for y in range(0, self.h, BLOCK_SIZE):
             pygame.draw.line(self.display, GRAY, (0, y), (self.w, y))
-        for pt in self.snake:
-            pygame.draw.rect(self.display, BLUE1, pygame.Rect(pt.x, pt.y, BLOCK_SIZE, BLOCK_SIZE))
-            pygame.draw.rect(self.display, BLUE2, pygame.Rect(pt.x + 4, pt.y + 4, 12, 12))
-        pygame.draw.rect(self.display, RED, pygame.Rect(self.food.x, self.food.y, BLOCK_SIZE, BLOCK_SIZE))
+        for i, pt in enumerate(self.snake):
+            color = DARK_GREEN if i == 0 else GREEN
+            pygame.draw.rect(self.display, color, pygame.Rect(pt.x, pt.y, BLOCK_SIZE, BLOCK_SIZE), border_radius=6)
+        head = self.snake[0]
+        eye_y = head.y + BLOCK_SIZE // 3
+        pygame.draw.circle(self.display, WHITE, (head.x + BLOCK_SIZE // 4, eye_y), 3)
+        pygame.draw.circle(self.display, WHITE, (head.x + 3 * BLOCK_SIZE // 4, eye_y), 3)
+        cx = self.food.x + BLOCK_SIZE // 2
+        cy = self.food.y + BLOCK_SIZE // 2
+        radius = BLOCK_SIZE // 2 - 2
+        pygame.draw.circle(self.display, RED, (cx, cy), radius)
+        pygame.draw.line(self.display, BROWN, (cx, cy - radius), (cx + 2, cy - radius - 4), 2)
+        pygame.draw.ellipse(self.display, GREEN, pygame.Rect(cx, cy - radius - 4, 7, 4))
         font = pygame.font.Font(None, 25)
         text = font.render("Score: " + str(self.score), True, WHITE)
         self.display.blit(text, [0, 0])
