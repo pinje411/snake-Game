@@ -14,6 +14,8 @@ DARK_GREEN = (0, 110, 0)
 BROWN = (110, 70, 30)
 SNAKE_BODY = (255, 80, 80)
 SNAKE_HEAD = (200, 40, 40)
+BOARD_LIGHT = (235, 235, 235)
+BOARD_DARK = (190, 190, 190)
 import random
 import sys
 import pygame
@@ -130,11 +132,10 @@ class SnakeGameAI:
                 pygame.quit()
                 sys.exit()
     def _update_ui(self):
-        self.display.fill(BLACK)
-        for x in range(0, self.w, BLOCK_SIZE):
-            pygame.draw.line(self.display, GRAY, (x, 0), (x, self.h))
-        for y in range(0, self.h, BLOCK_SIZE):
-            pygame.draw.line(self.display, GRAY, (0, y), (self.w, y))
+        for col, x in enumerate(range(0, self.w, BLOCK_SIZE)):
+            for row, y in enumerate(range(0, self.h, BLOCK_SIZE)):
+                color = BOARD_LIGHT if (col + row) % 2 == 0 else BOARD_DARK
+                pygame.draw.rect(self.display, color, pygame.Rect(x, y, BLOCK_SIZE, BLOCK_SIZE))
         centers = [(pt.x + BLOCK_SIZE // 2, pt.y + BLOCK_SIZE // 2) for pt in self.snake]
         body_width = BLOCK_SIZE - 4
         for i in range(len(centers) - 1):
@@ -156,8 +157,8 @@ class SnakeGameAI:
         pygame.draw.line(self.display, BROWN, (cx, cy - radius), (cx + 2, cy - radius - 4), 2)
         pygame.draw.ellipse(self.display, GREEN, pygame.Rect(cx, cy - radius - 4, 7, 4))
         font = pygame.font.Font(None, 36)
-        score_text = font.render("Score: " + str(self.score), True, WHITE)
-        best_text = font.render("Best: " + str(self.best_score), True, WHITE)
+        score_text = font.render("Score: " + str(self.score), True, BROWN)
+        best_text = font.render("Best: " + str(self.best_score), True, BROWN)
         self.display.blit(score_text, [10, 8])
         self.display.blit(best_text, [self.w - best_text.get_width() - 10, 8])
         pygame.display.flip()    
