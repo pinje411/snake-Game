@@ -16,13 +16,23 @@ SNAKE_BODY = (255, 80, 80)
 SNAKE_HEAD = (200, 40, 40)
 BOARD_LIGHT = (255, 255, 255)
 BOARD_DARK = (173, 216, 230)
+import array
+import math
 import random
 import sys
 import pygame
 from collections import namedtuple
 
 Point = namedtuple('Point', 'x, y')
+def make_tone(frequency, duration_ms, volume=0.2):
+    sample_rate = 22050
+    count = int(sample_rate * duration_ms / 1000)
+    samples = array.array("h")
+    for i in range(count):
+        samples.append(int(volume * 32767 * math.sin(2 * math.pi * frequency * i / sample_rate)))
+    return pygame.mixer.Sound(buffer=samples.tobytes())
 from enum import Enum
+pygame.mixer.pre_init(22050, -16, 1, 512)
 
 class Direction(Enum):
     RIGHT = 1
@@ -43,6 +53,8 @@ class SnakeGameAI:
             self.display = pygame.display.set_mode((self.w, self.h))
             pygame.display.set_caption("Snake DQN")
             self.clock = pygame.time.Clock()
+            self.eat_sound = make_tone(880, 120, 0.3)
+            self.move_sound = make_tone(200, 20, 0.05)
         self.best_score = 0 
         self.reset()
 
@@ -117,12 +129,14 @@ class SnakeGameAI:
             if self.score > self.best_score:
                 self.best_score = self.score
             reward = 10
-            self.frame_iteration = 0
+            if self.render_enabled:
+                self.eat_sound.play()
             self._place_food()
         else:
             self.snake.pop()
         if self.render_enabled:
             self._update_ui()
+            self.move_sound.play()
             self.clock.tick(self.speed)
         return reward, False, self.score
 
